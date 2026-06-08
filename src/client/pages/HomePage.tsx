@@ -6,7 +6,7 @@ const SKILL_URL = window.location.origin + '/skill.zip';
 const BASE_DOMAIN = window.location.hostname;
 const CLAUDE_SKILLS_URL = 'https://claude.ai/customize/skills';
 
-const CLAUDE_WEB_MESSAGE = 'Use the health-record-assistant skill I just installed. Help me connect my health records.';
+const CLAUDE_WEB_MESSAGE = '/health-record-assistant';
 const CLI_MESSAGE = 'I downloaded health-record-assistant.zip, the AI Connector, to my Downloads folder. Install or use it, then help me fetch my health records.';
 const CLI_WEB_MESSAGE = `Download the AI Connector from ${SKILL_URL}, install or use it, then help me fetch my health records.`;
 
