@@ -4,19 +4,20 @@ import RecordsHeaderBar from '../components/RecordsHeaderBar';
 
 const SKILL_URL = window.location.origin + '/skill.zip';
 const BASE_DOMAIN = window.location.hostname;
+const CLAUDE_SKILLS_URL = 'https://claude.ai/customize/skills';
 
-const AI_MESSAGE = `Please download the Health Record Assistant skill from ${SKILL_URL} and then help me access my health records.`;
+const CLAUDE_WEB_MESSAGE = 'Use the health-record-assistant skill I just installed. Help me connect my health records.';
+const CLI_MESSAGE = 'I downloaded health-record-assistant.zip, the AI Connector, to my Downloads folder. Install or use it, then help me fetch my health records.';
+const CLI_WEB_MESSAGE = `Download the AI Connector from ${SKILL_URL}, install or use it, then help me fetch my health records.`;
 
 export default function HomePage() {
-  const [copied, setCopied] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
-  const [copyFlashCount, setCopyFlashCount] = useState(0);
+  const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
+  const [showCliDirect, setShowCliDirect] = useState(false);
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(AI_MESSAGE).then(() => {
-      setCopyFlashCount((prev) => prev + 1);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+  const handleCopy = useCallback((target: string, message: string) => {
+    navigator.clipboard.writeText(message).then(() => {
+      setCopiedTarget(target);
+      setTimeout(() => setCopiedTarget(null), 2000);
     });
   }, []);
 
@@ -33,103 +34,118 @@ export default function HomePage() {
       </div>
 
       <div className="container home-container">
-        {/* Getting Started */}
         <div className="card home-section">
           <h2>Get started</h2>
 
-          <div className="step-row">
-            <span className="step-badge">1</span>
-            <div className="step-text">
-              <strong>Collect your records</strong> — Sign into your patient portal(s) and save
-              health data to this browser.
-            </div>
-          </div>
-
-          <div className="step-row">
-            <span className="step-badge">2</span>
-            <div className="step-text">
-              <strong>Choose how to load data into AI</strong>
-              <div className="transfer-options">
+          <div className="step-text">
+            <strong>Choose how AI gets your records</strong>
+            <div className="transfer-options">
                 <section className="transfer-card">
-                  <div className="transfer-title">Option A: Download and share directly</div>
+                  <div className="transfer-title">AI Connector</div>
                   <p>
-                    Download a skill zip from <Link to="/records">My Records</Link> and share it with your AI tool,
-                    either by web upload or by passing a local file path in CLI-based workflows.
+                    Does not contain records. Install this small skill first, then your AI agent creates a secure link
+                    and you choose what to share.
                   </p>
-                </section>
 
-                <section className="transfer-card">
-                  <div className="transfer-title">Option B: AI loads over web</div>
-                  <p className="transfer-copy-intro">
-                    Paste this into your AI. This avoids manual transfer and can bypass some upload-size limits.
-                  </p>
+                  <div className="transfer-subtitle">Claude.ai web app</div>
+                  <div className="transfer-actions">
+                    <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
+                      Download AI Connector
+                    </a>
+                    <a className="btn btn-secondary" href={CLAUDE_SKILLS_URL} target="_blank" rel="noopener">
+                      Open Claude Skills
+                    </a>
+                  </div>
+                  <ol className="transfer-steps">
+                    <li>In Claude.ai, go to <strong>Customize → Skills</strong>.</li>
+                    <li>Click the plus button and choose <strong>Upload a skill</strong>.</li>
+                    <li>Select the downloaded <code>health-record-assistant.zip</code>.</li>
+                    <li>Start a new Claude chat and paste this:</li>
+                  </ol>
                   <div
-                    className={`copy-box copy-box-quote ${
-                      copyFlashCount === 0
-                        ? ''
-                        : copyFlashCount % 2 === 0
-                          ? 'copy-box-quote-flash-a'
-                          : 'copy-box-quote-flash-b'
-                    }`}
-                    onClick={handleCopy}
+                    className="copy-box"
+                    onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}
                   >
-                    {AI_MESSAGE}
+                    {CLAUDE_WEB_MESSAGE}
                   </div>
-                  <div className="copy-box-hint" onClick={handleCopy} style={{ cursor: 'pointer' }}>
-                    {copied ? '✓ Copied!' : 'Click to copy'}
-                  </div>
-                  <button className="help-toggle" style={{ marginTop: 10 }} onClick={() => setShowHelp(!showHelp)}>
-                    {showHelp ? '▾' : '▸'} Setup notes for specific AI tools
+                  <button
+                    className="copy-button-inline"
+                    onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}
+                  >
+                    {copiedTarget === 'claude-web' ? 'Copied' : 'Copy chat prompt'}
                   </button>
-                  {showHelp && (
+
+                  <div className="transfer-subtitle">CLI agents</div>
+                  <p>
+                    Use the same AI Connector with Claude Code, Codex CLI, or another local terminal agent.
+                  </p>
+                  <div className="transfer-actions">
+                    <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
+                      Download AI Connector
+                    </a>
+                  </div>
+                  <p className="transfer-copy-intro">
+                    After the download finishes, paste this into your CLI agent:
+                  </p>
+                  <div className="copy-box" onClick={() => handleCopy('cli', CLI_MESSAGE)}>
+                    {CLI_MESSAGE}
+                  </div>
+                  <button
+                    className="copy-button-inline"
+                    onClick={() => handleCopy('cli', CLI_MESSAGE)}
+                  >
+                    {copiedTarget === 'cli' ? 'Copied' : 'Copy CLI prompt'}
+                  </button>
+                  <button className="help-toggle" style={{ marginTop: 10 }} onClick={() => setShowCliDirect(!showCliDirect)}>
+                    {showCliDirect ? '▾' : '▸'} Direct-download prompt for agents with web access
+                  </button>
+                  {showCliDirect && (
                     <div className="help-detail">
-                      <div className="help-cards">
-                        <section className="help-card">
-                          <h4>Claude.ai (web app)</h4>
-                          <p>
-                            Open <a href="https://claude.ai/settings/capabilities" target="_blank" rel="noopener"><strong>Settings → Capabilities</strong></a>.
-                            Turn on <strong>Code execution and file creation</strong>, then turn on{' '}
-                            <strong>Allow network egress</strong>.
-                          </p>
-                          <p>
-                            For <strong>Domain allowlist</strong>, choose <strong>All domains</strong>.
-                            Alternatively, choose the option that allows <strong>package managers</strong> and
-                            add <code>{BASE_DOMAIN}</code> under <strong>Additional allowed domains</strong>.
-                          </p>
-                        </section>
-
-                        <section className="help-card">
-                          <h4>Claude Code (CLI)</h4>
-                          <p>
-                            Network access is allowed by default. Paste the message and follow prompts.
-                            Requires <a href="https://bun.sh" target="_blank" rel="noopener">Bun</a>.
-                          </p>
-                        </section>
-
-                        <section className="help-card">
-                          <h4>Codex CLI</h4>
-                          <p>
-                            Same model as Claude Code: full shell + network.
-                            Paste the message or point it at <code>SKILL.md</code>. Requires Bun.
-                          </p>
-                        </section>
-
-                        <section className="help-card">
-                          <h4>Any other AI tool</h4>
-                          <p>
-                            Needs web access, code execution/local shell access, and the intro message above.
-                            Without web access, use Option A.
-                          </p>
-                        </section>
+                      <p>
+                        Some CLI agents can download directly from <code>{BASE_DOMAIN}</code> without a manual file step.
+                      </p>
+                      <div className="copy-box" onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}>
+                        {CLI_WEB_MESSAGE}
                       </div>
+                      <button
+                        className="copy-button-inline"
+                        onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}
+                      >
+                        {copiedTarget === 'cli-web' ? 'Copied' : 'Copy direct-download prompt'}
+                      </button>
                     </div>
                   )}
+
                   <p className="transfer-next-step">
                     <strong>Then:</strong> the AI will send you a link. Click it, choose which records to share,
-                    and they’re encrypted end-to-end before sending.
+                    and they are encrypted end-to-end before sending.
                   </p>
                 </section>
-              </div>
+
+                <section className="transfer-card">
+                  <div className="transfer-title">Health Records Bundle</div>
+                  <p>
+                    Contains selected records. Use this when you want to collect records in this browser first,
+                    then hand one zip file to Claude.ai, Claude Code, Codex CLI, or another AI tool.
+                  </p>
+                  <div className="transfer-actions">
+                    <Link className="btn btn-primary" to="/records">
+                      Go to My Records
+                    </Link>
+                    <Link className="btn btn-secondary" to="/records/add">
+                      Collect records
+                    </Link>
+                  </div>
+                  <ol className="transfer-steps">
+                    <li>Connect one or more providers.</li>
+                    <li>Select the records you want to include.</li>
+                    <li>Download the <strong>Health Records Bundle</strong>.</li>
+                    <li>Upload or point your AI tool at that zip file.</li>
+                  </ol>
+                  <p className="transfer-next-step">
+                    This bundle includes health data, so store and share it like a medical record export.
+                  </p>
+                </section>
             </div>
           </div>
         </div>

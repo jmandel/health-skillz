@@ -1449,17 +1449,59 @@ code {
   margin-bottom: 4px;
 }
 
+.transfer-subtitle {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
 .transfer-card p {
   margin: 0;
 }
 
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.transfer-steps {
+  margin: 10px 0 8px 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.transfer-steps li {
+  padding-left: 2px;
+  margin-bottom: 4px;
+}
+
 .transfer-copy-intro {
+  margin-top: 10px !important;
   margin-bottom: 6px !important;
 }
 
 .transfer-next-step {
-  margin-top: 8px !important;
+  margin-top: 10px !important;
   font-size: 0.84rem;
+}
+
+.copy-button-inline {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 0 0;
+  cursor: pointer;
+}
+
+.copy-button-inline:hover {
+  text-decoration: underline;
 }
 
 /* Expandable help */
@@ -1467,7 +1509,7 @@ code {
   font-size: 0.82rem;
   color: #64748b;
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
   border: none;

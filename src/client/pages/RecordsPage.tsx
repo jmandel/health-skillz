@@ -370,9 +370,9 @@ export default function RecordsPage() {
               disabled={noneSel || busy}
               onClick={downloadSkillZip}
             >
-              {`Download AI Skill with ${selCount} record${selCount !== 1 ? 's' : ''}`}
+              {`Download Health Records Bundle with ${selCount} record${selCount !== 1 ? 's' : ''}`}
             </button>
-            <InfoTip text="Builds a zip with AI instructions plus your selected health records bundled in. Give this to any AI to analyze your data — no web access needed." />
+            <InfoTip text="Builds a zip with AI instructions plus your selected health records bundled in. Treat it like a medical record export." />
           </span>
         </div>
       </div>
