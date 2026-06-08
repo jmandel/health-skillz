@@ -47,6 +47,26 @@ export default function HomePage() {
           <h2>Choose a workflow</h2>
 
           <div className="workflow-options">
+            <section className="workflow-card">
+              <div className="workflow-card-topline">
+                <div className="workflow-title">Health Records Bundle</div>
+                <span className="workflow-pill warning">Contains records</span>
+              </div>
+              <p>
+                Best when you already have records in this browser and want to hand one zip file
+                to an AI tool for analysis.
+              </p>
+              <div className="workflow-actions">
+                <Link className="btn btn-primary" to="/records">
+                  Go to My Records
+                </Link>
+              </div>
+              <p className="workflow-note">
+                From My Records, select what to include, download the bundle, or add more records if needed.
+                Store and share the bundle like a medical record export.
+              </p>
+            </section>
+
             <section className={`workflow-card${connectorOpen ? ' active' : ''}`}>
               <div className="workflow-card-topline">
                 <div className="workflow-title">AI Connector</div>
@@ -158,26 +178,6 @@ export default function HomePage() {
                   </p>
                 </section>
               )}
-            </section>
-
-            <section className="workflow-card">
-              <div className="workflow-card-topline">
-                <div className="workflow-title">Health Records Bundle</div>
-                <span className="workflow-pill warning">Contains records</span>
-              </div>
-              <p>
-                Best when you already have records in this browser and want to hand one zip file
-                to an AI tool for analysis.
-              </p>
-              <div className="workflow-actions">
-                <Link className="btn btn-primary" to="/records">
-                  Go to My Records
-                </Link>
-              </div>
-              <p className="workflow-note">
-                From My Records, select what to include, download the bundle, or add more records if needed.
-                Store and share the bundle like a medical record export.
-              </p>
             </section>
           </div>
 
