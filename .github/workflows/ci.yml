@@ -25,14 +25,6 @@ jobs:
       - name: Type check
         run: bun x tsc --noEmit
 
-      - name: Build skill package
-        run: bun run build:skill
-
-      - name: Verify skill package
-        run: |
-          test -f skill/health-record-assistant.zip
-          unzip -l skill/health-record-assistant.zip
-
       - name: Start server (smoke test)
         run: |
           # Create minimal config for testing
@@ -47,9 +39,8 @@ jobs:
           # Test health endpoint
           curl -f http://localhost:8000/health
           
-          # Test session creation (requires ECDH public key for E2E encryption)
-          TEST_PUBLIC_KEY='{"kty":"EC","crv":"P-256","x":"test","y":"test"}'
-          RESPONSE=$(curl -sf -X POST http://localhost:8000/api/session -H 'Content-Type: application/json' -d "{\"publicKey\":$TEST_PUBLIC_KEY}")
+          # Test session creation
+          RESPONSE=$(curl -sf -X POST http://localhost:8000/api/session -H 'Content-Type: application/json' -d '{}')
           echo "Session response: $RESPONSE"
           SESSION_ID=$(echo $RESPONSE | jq -r '.sessionId')
           test -n "$SESSION_ID" && test "$SESSION_ID" != "null"
@@ -61,11 +52,3 @@ jobs:
           
           # Cleanup
           kill $SERVER_PID 2>/dev/null || true
-
-      - name: Upload skill artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: health-record-assistant-skill
-          path: skill/health-record-assistant.zip
-
-

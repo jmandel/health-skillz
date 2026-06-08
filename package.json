@@ -7,9 +7,8 @@
     "start": "bun run src/server.ts",
     "dev": "bun run --watch src/server.ts",
     "build:brands": "bun run scripts/download-brands.ts",
-    "build:skill": "bun run scripts/package-skill.ts",
     "generate-jwks": "bun run scripts/generate-jwks.ts",
-    "setup": "bun run build:brands && bun run build:skill && bun run generate-jwks"
+    "setup": "bun run build:brands && bun run generate-jwks"
   },
   "dependencies": {
     "dompurify": "^3.3.1",

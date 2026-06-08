@@ -87,9 +87,8 @@ For Epic:
 bun run dev            # watch mode
 bun run start          # production-style local run
 bun run build:brands   # fetch/build provider directory assets
-bun run build:skill    # package skill zip
 bun run generate-jwks  # generate JWKS files
-bun run setup          # brands + skill + jwks
+bun run setup          # brands + jwks
 ```
 
 ## Project Layout (High-Level)

@@ -638,7 +638,6 @@ health-skillz/
 │       └── references/
 ├── scripts/
 │   ├── download-brands.ts
-│   ├── package-skill.ts
 │   └── generate-jwks.ts
 ├── static/
 │   └── brands/

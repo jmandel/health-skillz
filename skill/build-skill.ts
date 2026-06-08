@@ -3,20 +3,19 @@
  * Build skill packages from partials.
  * 
  * Usage:
- *   bun skill/build-skill.ts agent [baseUrl]     # Build agent-initiated skill
- *   bun skill/build-skill.ts local [outputPath]  # Build local skill with data
+ *   bun skill/build-skill.ts agent [baseUrl]     # Render agent-initiated skill markdown
+ *   bun skill/build-skill.ts local               # Render local skill markdown
  * 
  * The agent version is served at /skill.zip
  * The local version is generated in-browser with user's data
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, copyFileSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 
 const SKILL_DIR = dirname(import.meta.path);
 const PARTIALS_DIR = join(SKILL_DIR, 'partials');
 const REFERENCES_DIR = join(SKILL_DIR, 'health-record-assistant', 'references');
-const SCRIPTS_DIR = join(SKILL_DIR, 'health-record-assistant', 'scripts');
 
 // Partial order for each skill variant
 const AGENT_PARTIALS = [
@@ -60,45 +59,6 @@ export function buildAgentSkill(baseUrl: string): string {
 
 export function buildLocalSkill(): string {
   return buildSkillMd(LOCAL_PARTIALS);
-}
-
-/**
- * Build the agent skill zip file.
- * Returns the path to the built zip.
- */
-export async function buildAgentSkillZip(baseUrl: string, outputDir: string): Promise<string> {
-  const skillDir = join(outputDir, 'health-record-assistant');
-  mkdirSync(join(skillDir, 'scripts'), { recursive: true });
-  mkdirSync(join(skillDir, 'references'), { recursive: true });
-
-  // Write SKILL.md
-  const skillMd = buildAgentSkill(baseUrl);
-  writeFileSync(join(skillDir, 'SKILL.md'), skillMd);
-
-  // Copy scripts with URL replacement
-  if (existsSync(SCRIPTS_DIR)) {
-    for (const file of readdirSync(SCRIPTS_DIR)) {
-      let content = readFileSync(join(SCRIPTS_DIR, file), 'utf-8');
-      content = content.replaceAll('{{BASE_URL}}', baseUrl);
-      writeFileSync(join(skillDir, 'scripts', file), content);
-    }
-  }
-
-  // Copy references
-  if (existsSync(REFERENCES_DIR)) {
-    for (const file of readdirSync(REFERENCES_DIR)) {
-      let content = readFileSync(join(REFERENCES_DIR, file), 'utf-8');
-      content = content.replaceAll('{{BASE_URL}}', baseUrl);
-      writeFileSync(join(skillDir, 'references', file), content);
-    }
-  }
-
-  // Create zip
-  const { $ } = await import('bun');
-  const zipPath = join(outputDir, 'skill.zip');
-  await $`cd ${outputDir} && zip -r skill.zip health-record-assistant/`;
-  
-  return zipPath;
 }
 
 /**
