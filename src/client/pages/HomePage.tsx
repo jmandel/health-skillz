@@ -64,6 +64,109 @@ export default function HomePage() {
                   Set up for CLI
                 </button>
               </div>
+
+              {connectorOpen && (
+                <section className="connector-setup" aria-label="AI Connector setup">
+                  <div className="connector-setup-header">
+                    <div>
+                      <h3>Set up AI Connector</h3>
+                      <p>Download the connector, install or pass it to your AI tool, then start the sharing flow.</p>
+                    </div>
+                    <button className="link" onClick={() => setConnectorOpen(false)}>Hide</button>
+                  </div>
+
+                  <div className="connector-tabs" role="tablist" aria-label="AI Connector target">
+                    <button
+                      className={`connector-tab${connectorTarget === 'claude' ? ' active' : ''}`}
+                      onClick={() => setConnectorTarget('claude')}
+                      role="tab"
+                      aria-selected={connectorTarget === 'claude'}
+                    >
+                      Claude.ai
+                    </button>
+                    <button
+                      className={`connector-tab${connectorTarget === 'cli' ? ' active' : ''}`}
+                      onClick={() => setConnectorTarget('cli')}
+                      role="tab"
+                      aria-selected={connectorTarget === 'cli'}
+                    >
+                      CLI agents
+                    </button>
+                  </div>
+
+                  {connectorTarget === 'claude' ? (
+                    <div className="setup-panel">
+                      <div className="setup-actions">
+                        <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
+                          Download AI Connector
+                        </a>
+                        <a className="btn btn-secondary" href={CLAUDE_SKILLS_URL} target="_blank" rel="noopener">
+                          Open Claude Skills
+                        </a>
+                      </div>
+                      <ol className="transfer-steps">
+                        <li>In Claude.ai, go to <strong>Customize → Skills</strong>.</li>
+                        <li>Click the plus button and choose <strong>Upload a skill</strong>.</li>
+                        <li>Select the downloaded <code>health-record-assistant.zip</code>.</li>
+                        <li>Start a new Claude chat and paste this:</li>
+                      </ol>
+                      <div className="copy-box" onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}>
+                        {CLAUDE_WEB_MESSAGE}
+                      </div>
+                      <button
+                        className="copy-button-inline"
+                        onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}
+                      >
+                        {copiedTarget === 'claude-web' ? 'Copied' : 'Copy chat prompt'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="setup-panel">
+                      <div className="setup-actions">
+                        <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
+                          Download AI Connector
+                        </a>
+                      </div>
+                      <p className="transfer-copy-intro">
+                        After the download finishes, paste this into Claude Code, Codex CLI, or another local terminal agent:
+                      </p>
+                      <div className="copy-box" onClick={() => handleCopy('cli', CLI_MESSAGE)}>
+                        {CLI_MESSAGE}
+                      </div>
+                      <button
+                        className="copy-button-inline"
+                        onClick={() => handleCopy('cli', CLI_MESSAGE)}
+                      >
+                        {copiedTarget === 'cli' ? 'Copied' : 'Copy CLI prompt'}
+                      </button>
+                      <button className="help-toggle" style={{ marginTop: 10 }} onClick={() => setShowCliDirect(!showCliDirect)}>
+                        {showCliDirect ? '▾' : '▸'} Direct-download prompt for agents with web access
+                      </button>
+                      {showCliDirect && (
+                        <div className="help-detail">
+                          <p>
+                            Some CLI agents can download directly from <code>{BASE_DOMAIN}</code> without a manual file step.
+                          </p>
+                          <div className="copy-box" onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}>
+                            {CLI_WEB_MESSAGE}
+                          </div>
+                          <button
+                            className="copy-button-inline"
+                            onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}
+                          >
+                            {copiedTarget === 'cli-web' ? 'Copied' : 'Copy direct-download prompt'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <p className="workflow-note">
+                    After setup, the AI sends you a secure link. You choose records in the browser, and the browser
+                    encrypts them end-to-end before sending.
+                  </p>
+                </section>
+              )}
             </section>
 
             <section className="workflow-card">
@@ -87,108 +190,6 @@ export default function HomePage() {
             </section>
           </div>
 
-          {connectorOpen && (
-            <section className="connector-setup" aria-label="AI Connector setup">
-              <div className="connector-setup-header">
-                <div>
-                  <h3>Set up AI Connector</h3>
-                  <p>Download the connector, install or pass it to your AI tool, then start the sharing flow.</p>
-                </div>
-                <button className="link" onClick={() => setConnectorOpen(false)}>Hide</button>
-              </div>
-
-              <div className="connector-tabs" role="tablist" aria-label="AI Connector target">
-                <button
-                  className={`connector-tab${connectorTarget === 'claude' ? ' active' : ''}`}
-                  onClick={() => setConnectorTarget('claude')}
-                  role="tab"
-                  aria-selected={connectorTarget === 'claude'}
-                >
-                  Claude.ai
-                </button>
-                <button
-                  className={`connector-tab${connectorTarget === 'cli' ? ' active' : ''}`}
-                  onClick={() => setConnectorTarget('cli')}
-                  role="tab"
-                  aria-selected={connectorTarget === 'cli'}
-                >
-                  CLI agents
-                </button>
-              </div>
-
-              {connectorTarget === 'claude' ? (
-                <div className="setup-panel">
-                  <div className="setup-actions">
-                    <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
-                      Download AI Connector
-                    </a>
-                    <a className="btn btn-secondary" href={CLAUDE_SKILLS_URL} target="_blank" rel="noopener">
-                      Open Claude Skills
-                    </a>
-                  </div>
-                  <ol className="transfer-steps">
-                    <li>In Claude.ai, go to <strong>Customize → Skills</strong>.</li>
-                    <li>Click the plus button and choose <strong>Upload a skill</strong>.</li>
-                    <li>Select the downloaded <code>health-record-assistant.zip</code>.</li>
-                    <li>Start a new Claude chat and paste this:</li>
-                  </ol>
-                  <div className="copy-box" onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}>
-                    {CLAUDE_WEB_MESSAGE}
-                  </div>
-                  <button
-                    className="copy-button-inline"
-                    onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}
-                  >
-                    {copiedTarget === 'claude-web' ? 'Copied' : 'Copy chat prompt'}
-                  </button>
-                </div>
-              ) : (
-                <div className="setup-panel">
-                  <div className="setup-actions">
-                    <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
-                      Download AI Connector
-                    </a>
-                  </div>
-                  <p className="transfer-copy-intro">
-                    After the download finishes, paste this into Claude Code, Codex CLI, or another local terminal agent:
-                  </p>
-                  <div className="copy-box" onClick={() => handleCopy('cli', CLI_MESSAGE)}>
-                    {CLI_MESSAGE}
-                  </div>
-                  <button
-                    className="copy-button-inline"
-                    onClick={() => handleCopy('cli', CLI_MESSAGE)}
-                  >
-                    {copiedTarget === 'cli' ? 'Copied' : 'Copy CLI prompt'}
-                  </button>
-                  <button className="help-toggle" style={{ marginTop: 10 }} onClick={() => setShowCliDirect(!showCliDirect)}>
-                    {showCliDirect ? '▾' : '▸'} Direct-download prompt for agents with web access
-                  </button>
-                  {showCliDirect && (
-                    <div className="help-detail">
-                      <p>
-                        Some CLI agents can download directly from <code>{BASE_DOMAIN}</code> without a manual file step.
-                      </p>
-                      <div className="copy-box" onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}>
-                        {CLI_WEB_MESSAGE}
-                      </div>
-                      <button
-                        className="copy-button-inline"
-                        onClick={() => handleCopy('cli-web', CLI_WEB_MESSAGE)}
-                      >
-                        {copiedTarget === 'cli-web' ? 'Copied' : 'Copy direct-download prompt'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <p className="workflow-note">
-                After setup, the AI sends you a secure link. You choose records in the browser, and the browser
-                encrypts them end-to-end before sending.
-              </p>
-            </section>
-          )}
         </div>
       </div>
     </div>
