@@ -1428,25 +1428,135 @@ code {
 .step-text { font-size: 0.9rem; color: #667085; line-height: 1.55; }
 .step-text strong { color: var(--text); font-weight: 600; }
 
-.transfer-options {
+.workflow-options {
   margin-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.transfer-card {
+.workflow-card {
   background: #f8fafc;
   border: 1px solid #dbe3ef;
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 14px;
 }
 
-.transfer-title {
+.workflow-card.active {
+  border-color: #93c5fd;
+  background: #f9fbff;
+}
+
+.workflow-card-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.workflow-title {
   font-size: 0.86rem;
   font-weight: 700;
   color: #1f2937;
-  margin-bottom: 4px;
+}
+
+.workflow-pill {
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.workflow-pill.warning {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.workflow-card p {
+  margin: 0;
+}
+
+.workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.workflow-note {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  margin-top: 10px !important;
+}
+
+.connector-setup {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.connector-setup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.connector-setup-header h3 {
+  margin: 0 0 2px;
+}
+
+.connector-setup-header p {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.connector-tabs {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+
+.connector-tab {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 6px 12px;
+}
+
+.connector-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.setup-panel {
+  background: #f8fafc;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .transfer-subtitle {
@@ -1454,17 +1564,6 @@ code {
   font-size: 0.8rem;
   font-weight: 700;
   margin-top: 12px;
-}
-
-.transfer-card p {
-  margin: 0;
-}
-
-.transfer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
 }
 
 .transfer-steps {

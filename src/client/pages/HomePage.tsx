@@ -10,7 +10,11 @@ const CLAUDE_WEB_MESSAGE = 'Use the health-record-assistant skill I just install
 const CLI_MESSAGE = 'I downloaded health-record-assistant.zip, the AI Connector, to my Downloads folder. Install or use it, then help me fetch my health records.';
 const CLI_WEB_MESSAGE = `Download the AI Connector from ${SKILL_URL}, install or use it, then help me fetch my health records.`;
 
+type ConnectorTarget = 'claude' | 'cli';
+
 export default function HomePage() {
+  const [connectorOpen, setConnectorOpen] = useState(false);
+  const [connectorTarget, setConnectorTarget] = useState<ConnectorTarget>('claude');
   const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
   const [showCliDirect, setShowCliDirect] = useState(false);
 
@@ -19,6 +23,11 @@ export default function HomePage() {
       setCopiedTarget(target);
       setTimeout(() => setCopiedTarget(null), 2000);
     });
+  }, []);
+
+  const openConnector = useCallback((target: ConnectorTarget) => {
+    setConnectorTarget(target);
+    setConnectorOpen(true);
   }, []);
 
   return (
@@ -35,20 +44,83 @@ export default function HomePage() {
 
       <div className="container home-container">
         <div className="card home-section">
-          <h2>Get started</h2>
+          <h2>Choose a workflow</h2>
 
-          <div className="step-text">
-            <strong>Choose how AI gets your records</strong>
-            <div className="transfer-options">
-                <section className="transfer-card">
-                  <div className="transfer-title">AI Connector</div>
-                  <p>
-                    Does not contain records. Install this small skill first, then your AI agent creates a secure link
-                    and you choose what to share.
-                  </p>
+          <div className="workflow-options">
+            <section className={`workflow-card${connectorOpen ? ' active' : ''}`}>
+              <div className="workflow-card-topline">
+                <div className="workflow-title">AI Connector</div>
+                <span className="workflow-pill">No records in zip</span>
+              </div>
+              <p>
+                Best when you want Claude.ai, Claude Code, Codex CLI, or another agent to guide
+                the collection flow. The AI creates a secure link; you choose what to share.
+              </p>
+              <div className="workflow-actions">
+                <button className="btn btn-primary" onClick={() => openConnector('claude')}>
+                  Set up for Claude.ai
+                </button>
+                <button className="btn btn-secondary" onClick={() => openConnector('cli')}>
+                  Set up for CLI
+                </button>
+              </div>
+            </section>
 
-                  <div className="transfer-subtitle">Claude.ai web app</div>
-                  <div className="transfer-actions">
+            <section className="workflow-card">
+              <div className="workflow-card-topline">
+                <div className="workflow-title">Health Records Bundle</div>
+                <span className="workflow-pill warning">Contains records</span>
+              </div>
+              <p>
+                Best when you want to collect records in this browser first, then hand one zip file
+                to an AI tool for analysis.
+              </p>
+              <div className="workflow-actions">
+                <Link className="btn btn-primary" to="/records">
+                  Go to My Records
+                </Link>
+                <Link className="btn btn-secondary" to="/records/add">
+                  Collect records
+                </Link>
+              </div>
+              <p className="workflow-note">
+                The bundle includes selected health data. Store and share it like a medical record export.
+              </p>
+            </section>
+          </div>
+
+          {connectorOpen && (
+            <section className="connector-setup" aria-label="AI Connector setup">
+              <div className="connector-setup-header">
+                <div>
+                  <h3>Set up AI Connector</h3>
+                  <p>Download the connector, install or pass it to your AI tool, then start the sharing flow.</p>
+                </div>
+                <button className="link" onClick={() => setConnectorOpen(false)}>Hide</button>
+              </div>
+
+              <div className="connector-tabs" role="tablist" aria-label="AI Connector target">
+                <button
+                  className={`connector-tab${connectorTarget === 'claude' ? ' active' : ''}`}
+                  onClick={() => setConnectorTarget('claude')}
+                  role="tab"
+                  aria-selected={connectorTarget === 'claude'}
+                >
+                  Claude.ai
+                </button>
+                <button
+                  className={`connector-tab${connectorTarget === 'cli' ? ' active' : ''}`}
+                  onClick={() => setConnectorTarget('cli')}
+                  role="tab"
+                  aria-selected={connectorTarget === 'cli'}
+                >
+                  CLI agents
+                </button>
+              </div>
+
+              {connectorTarget === 'claude' ? (
+                <div className="setup-panel">
+                  <div className="setup-actions">
                     <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
                       Download AI Connector
                     </a>
@@ -62,10 +134,7 @@ export default function HomePage() {
                     <li>Select the downloaded <code>health-record-assistant.zip</code>.</li>
                     <li>Start a new Claude chat and paste this:</li>
                   </ol>
-                  <div
-                    className="copy-box"
-                    onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}
-                  >
+                  <div className="copy-box" onClick={() => handleCopy('claude-web', CLAUDE_WEB_MESSAGE)}>
                     {CLAUDE_WEB_MESSAGE}
                   </div>
                   <button
@@ -74,18 +143,16 @@ export default function HomePage() {
                   >
                     {copiedTarget === 'claude-web' ? 'Copied' : 'Copy chat prompt'}
                   </button>
-
-                  <div className="transfer-subtitle">CLI agents</div>
-                  <p>
-                    Use the same AI Connector with Claude Code, Codex CLI, or another local terminal agent.
-                  </p>
-                  <div className="transfer-actions">
+                </div>
+              ) : (
+                <div className="setup-panel">
+                  <div className="setup-actions">
                     <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
                       Download AI Connector
                     </a>
                   </div>
                   <p className="transfer-copy-intro">
-                    After the download finishes, paste this into your CLI agent:
+                    After the download finishes, paste this into Claude Code, Codex CLI, or another local terminal agent:
                   </p>
                   <div className="copy-box" onClick={() => handleCopy('cli', CLI_MESSAGE)}>
                     {CLI_MESSAGE}
@@ -115,43 +182,17 @@ export default function HomePage() {
                       </button>
                     </div>
                   )}
+                </div>
+              )}
 
-                  <p className="transfer-next-step">
-                    <strong>Then:</strong> the AI will send you a link. Click it, choose which records to share,
-                    and they are encrypted end-to-end before sending.
-                  </p>
-                </section>
-
-                <section className="transfer-card">
-                  <div className="transfer-title">Health Records Bundle</div>
-                  <p>
-                    Contains selected records. Use this when you want to collect records in this browser first,
-                    then hand one zip file to Claude.ai, Claude Code, Codex CLI, or another AI tool.
-                  </p>
-                  <div className="transfer-actions">
-                    <Link className="btn btn-primary" to="/records">
-                      Go to My Records
-                    </Link>
-                    <Link className="btn btn-secondary" to="/records/add">
-                      Collect records
-                    </Link>
-                  </div>
-                  <ol className="transfer-steps">
-                    <li>Connect one or more providers.</li>
-                    <li>Select the records you want to include.</li>
-                    <li>Download the <strong>Health Records Bundle</strong>.</li>
-                    <li>Upload or point your AI tool at that zip file.</li>
-                  </ol>
-                  <p className="transfer-next-step">
-                    This bundle includes health data, so store and share it like a medical record export.
-                  </p>
-                </section>
-            </div>
-          </div>
+              <p className="workflow-note">
+                After setup, the AI sends you a secure link. You choose records in the browser, and the browser
+                encrypts them end-to-end before sending.
+              </p>
+            </section>
+          )}
         </div>
-
       </div>
-
     </div>
   );
 }
