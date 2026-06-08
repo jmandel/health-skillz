@@ -57,10 +57,16 @@ export default function HomePage() {
                 the collection flow. The AI creates a secure link; you choose what to share.
               </p>
               <div className="workflow-actions">
-                <button className="btn btn-primary" onClick={() => openConnector('claude')}>
+                <button
+                  className={`btn ${connectorTarget === 'claude' && connectorOpen ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => openConnector('claude')}
+                >
                   Set up for Claude.ai
                 </button>
-                <button className="btn btn-secondary" onClick={() => openConnector('cli')}>
+                <button
+                  className={`btn ${connectorTarget === 'cli' && connectorOpen ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => openConnector('cli')}
+                >
                   Set up for CLI
                 </button>
               </div>
@@ -73,25 +79,6 @@ export default function HomePage() {
                       <p>Download the connector, install or pass it to your AI tool, then start the sharing flow.</p>
                     </div>
                     <button className="link" onClick={() => setConnectorOpen(false)}>Hide</button>
-                  </div>
-
-                  <div className="connector-tabs" role="tablist" aria-label="AI Connector target">
-                    <button
-                      className={`connector-tab${connectorTarget === 'claude' ? ' active' : ''}`}
-                      onClick={() => setConnectorTarget('claude')}
-                      role="tab"
-                      aria-selected={connectorTarget === 'claude'}
-                    >
-                      Claude.ai
-                    </button>
-                    <button
-                      className={`connector-tab${connectorTarget === 'cli' ? ' active' : ''}`}
-                      onClick={() => setConnectorTarget('cli')}
-                      role="tab"
-                      aria-selected={connectorTarget === 'cli'}
-                    >
-                      CLI agents
-                    </button>
                   </div>
 
                   {connectorTarget === 'claude' ? (
