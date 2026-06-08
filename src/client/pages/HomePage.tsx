@@ -107,16 +107,13 @@ export default function HomePage() {
 
                   {connectorTarget === 'claude' ? (
                     <>
-                      <div className="setup-actions">
-                        <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
-                          Download AI Connector
-                        </a>
-                        <a className="btn btn-secondary" href={CLAUDE_SKILLS_URL} target="_blank" rel="noopener">
-                          Open Claude Skills
-                        </a>
-                      </div>
                       <ol className="transfer-steps">
-                        <li>In Claude.ai, go to <strong>Customize → Skills</strong>.</li>
+                        <li>
+                          <a href="/skill.zip" download="health-record-assistant.zip">Download AI Connector</a>.
+                        </li>
+                        <li>
+                          Open <a href={CLAUDE_SKILLS_URL} target="_blank" rel="noopener">Claude Skills</a>.
+                        </li>
                         <li>Click the plus button and choose <strong>Upload a skill</strong>.</li>
                         <li>Select the downloaded <code>health-record-assistant.zip</code>.</li>
                         <li>Start a new Claude chat and paste this:</li>
