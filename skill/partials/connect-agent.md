@@ -18,8 +18,8 @@ Output:
 {
   "sessionId": "abc123...",
   "descriptorPath": "/abs/path/health-session.json",
-  "userUrl": "https://health-skillz.exe.xyz/connect/abc123...#hs_session=...",
-  "pollUrl": "https://health-skillz.exe.xyz/api/poll/abc123...",
+  "userUrl": "{{BASE_URL}}/connect/abc123...#hs_session=...",
+  "pollUrl": "{{BASE_URL}}/api/poll/abc123...",
   "createdAt": "2026-03-13T12:34:56.000Z"
 }
 ```
