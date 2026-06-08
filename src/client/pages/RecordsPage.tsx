@@ -355,26 +355,31 @@ export default function RecordsPage() {
                 : `Send ${selCount} record${selCount !== 1 ? 's' : ''} to AI`}
             </button>
           )}
+          <span className="actions-row-tip bundle-download-action">
+            <button
+              className="btn btn-primary"
+              disabled={noneSel || busy}
+              onClick={downloadSkillZip}
+            >
+              Download Health Records Bundle
+            </button>
+            <InfoTip text="Builds a zip with AI instructions plus your selected health records bundled in. Treat it like a medical record export." />
+          </span>
           <span className="actions-row-tip">
             <button
               className="btn btn-ghost"
               disabled={noneSel || busy}
               onClick={downloadJson}
             >
-              Download JSON
+              Download raw JSON
             </button>
-          </span>
-          <span className="actions-row-tip">
-            <button
-              className="btn btn-ghost"
-              disabled={noneSel || busy}
-              onClick={downloadSkillZip}
-            >
-              {`Download Health Records Bundle with ${selCount} record${selCount !== 1 ? 's' : ''}`}
-            </button>
-            <InfoTip text="Builds a zip with AI instructions plus your selected health records bundled in. Treat it like a medical record export." />
           </span>
         </div>
+        {!noneSel && (
+          <p className="download-note">
+            Bundle includes {selCount} selected record{selCount !== 1 ? 's' : ''}. Store and share it like a medical record export.
+          </p>
+        )}
       </div>
     </div>
   );
