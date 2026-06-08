@@ -75,14 +75,18 @@ export default function HomePage() {
                 <section className="connector-setup" aria-label="AI Connector setup">
                   <div className="connector-setup-header">
                     <div>
-                      <h3>Set up AI Connector</h3>
-                      <p>Download the connector, install or pass it to your AI tool, then start the sharing flow.</p>
+                      <h3>{connectorTarget === 'claude' ? 'Claude.ai setup' : 'CLI agent setup'}</h3>
+                      <p>
+                        {connectorTarget === 'claude'
+                          ? 'Download the connector, upload it in Claude.ai, then start a chat.'
+                          : 'Download the connector and give the prompt to your local agent.'}
+                      </p>
                     </div>
                     <button className="link" onClick={() => setConnectorOpen(false)}>Hide</button>
                   </div>
 
                   {connectorTarget === 'claude' ? (
-                    <div className="setup-panel">
+                    <>
                       <div className="setup-actions">
                         <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
                           Download AI Connector
@@ -106,9 +110,9 @@ export default function HomePage() {
                       >
                         {copiedTarget === 'claude-web' ? 'Copied' : 'Copy chat prompt'}
                       </button>
-                    </div>
+                    </>
                   ) : (
-                    <div className="setup-panel">
+                    <>
                       <div className="setup-actions">
                         <a className="btn btn-primary" href="/skill.zip" download="health-record-assistant.zip">
                           Download AI Connector
@@ -145,7 +149,7 @@ export default function HomePage() {
                           </button>
                         </div>
                       )}
-                    </div>
+                    </>
                   )}
 
                   <p className="workflow-note">
