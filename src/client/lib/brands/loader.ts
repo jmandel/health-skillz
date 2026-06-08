@@ -7,6 +7,7 @@ export type ProgressCallback = (progress: LoadProgress) => void;
 
 // In-memory cache for loaded brand files (within session)
 const brandCache = new Map<string, BrandItem[]>();
+const brandGroupsCache = new WeakMap<BrandItem[], Map<string, BrandItem[]>>();
 
 /**
  * Load a brand file with progress reporting.
@@ -152,47 +153,62 @@ export function collapseBrands(
   matchedItems: BrandItem[],
   query?: string
 ): (BrandItem & { _matchedCount?: number; _totalCount?: number })[] {
-  // Build a map of brandId -> all items for that brand
-  const allByBrand = new Map<string, BrandItem[]>();
-  for (const item of allItems) {
-    const existing = allByBrand.get(item.brandId) || [];
-    existing.push(item);
-    allByBrand.set(item.brandId, existing);
+  let allByBrand = brandGroupsCache.get(allItems);
+  if (!allByBrand) {
+    allByBrand = new Map<string, BrandItem[]>();
+    for (const item of allItems) {
+      const existing = allByBrand.get(item.brandId) || [];
+      existing.push(item);
+      allByBrand.set(item.brandId, existing);
+    }
+    brandGroupsCache.set(allItems, allByBrand);
   }
   
   const queryTerms = query?.toLowerCase().split(/\s+/).filter(Boolean) || [];
-  
-  // Track which brands we've already added (preserve search order)
-  const seenBrands = new Set<string>();
-  const result: (BrandItem & { _matchedCount?: number; _totalCount?: number })[] = [];
+
+  type MatchGroup = {
+    first: BrandItem;
+    count: number;
+    displayMatch: BrandItem | null;
+    brandMatch: BrandItem | null;
+  };
+
+  const matchedByBrand = new Map<string, MatchGroup>();
+  const brandOrder: string[] = [];
 
   for (const item of matchedItems) {
-    if (seenBrands.has(item.brandId)) continue;
-    seenBrands.add(item.brandId);
-    
-    const allForBrand = allByBrand.get(item.brandId) || [item];
-    const matchedForBrand = matchedItems.filter(i => i.brandId === item.brandId);
-    
-    // Pick best representative:
-    // 1. Prefer items where all query terms match in displayName
-    // 2. Then brand-level items
-    // 3. Then first match
-    let rep = item;
-    if (queryTerms.length > 0) {
-      const displayMatch = matchedForBrand.find(i => {
-        const dl = i.displayName.toLowerCase();
-        return queryTerms.every(t => dl.includes(t));
-      });
-      if (displayMatch) rep = displayMatch;
+    let group = matchedByBrand.get(item.brandId);
+    if (!group) {
+      group = { first: item, count: 0, displayMatch: null, brandMatch: null };
+      matchedByBrand.set(item.brandId, group);
+      brandOrder.push(item.brandId);
     }
-    if (rep === item) {
-      rep = matchedForBrand.find(i => i.itemType === 'brand') || item;
+
+    group.count++;
+
+    if (!group.displayMatch && queryTerms.length > 0) {
+      const displayLower = item.displayName.toLowerCase();
+      if (queryTerms.every(term => displayLower.includes(term))) {
+        group.displayMatch = item;
+      }
     }
+
+    if (!group.brandMatch && item.itemType === 'brand') {
+      group.brandMatch = item;
+    }
+  }
+
+  const result: (BrandItem & { _matchedCount?: number; _totalCount?: number })[] = [];
+
+  for (const brandId of brandOrder) {
+    const group = matchedByBrand.get(brandId)!;
+    const allForBrand = allByBrand.get(brandId) || [group.first];
+    const rep = group.displayMatch || group.brandMatch || group.first;
     
     if (allForBrand.length > 1) {
       result.push({
         ...rep,
-        _matchedCount: matchedForBrand.length,
+        _matchedCount: group.count,
         _totalCount: allForBrand.length,
       });
     } else {

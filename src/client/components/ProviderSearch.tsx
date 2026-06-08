@@ -8,7 +8,7 @@ interface Props {
   autoFocus?: boolean;
 }
 
-const DEBOUNCE_MS = 400;
+const DEBOUNCE_MS = 150;
 
 export default function ProviderSearch({ onSearch, disabled, placeholder, inputRef, autoFocus = true }: Props) {
   const [value, setValue] = useState('');
