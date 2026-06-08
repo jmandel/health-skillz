@@ -72,19 +72,17 @@ export default function HomePage() {
                 <span className="workflow-pill warning">Contains records</span>
               </div>
               <p>
-                Best when you want to collect records in this browser first, then hand one zip file
+                Best when you already have records in this browser and want to hand one zip file
                 to an AI tool for analysis.
               </p>
               <div className="workflow-actions">
                 <Link className="btn btn-primary" to="/records">
                   Go to My Records
                 </Link>
-                <Link className="btn btn-secondary" to="/records/add">
-                  Collect records
-                </Link>
               </div>
               <p className="workflow-note">
-                The bundle includes selected health data. Store and share it like a medical record export.
+                From My Records, select what to include, download the bundle, or add more records if needed.
+                Store and share the bundle like a medical record export.
               </p>
             </section>
           </div>
